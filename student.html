@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Attendance System</title>
+<style>
+  *{
+    background-color: white;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    }
+  h1 {
+    text-align: center;
+    color: #e22828;
+  }
+  table {
+    margin: 0 auto 30px;
+    border-collapse: collapse;
+    width: 60%;
+    background: white;
+  }
+  th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+  }
+  th {
+    background-color: rgb(193, 199, 33);
+    color: white;
+  }
+  tr:nth-child(even) {
+    background: #f9f9f9;
+  }
+  button {
+    margin-top: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 10px 20px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  #status {
+    text-align: center;
+    margin-top: 15px;
+    color: rgb(236, 26, 103);
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h1>Student Attendance System</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Student Name</th>
+      <th>Present</th>
+    </tr>
+  </thead>
+  <tbody id="attendance-list">
+  </tbody>
+</table>
+
+<button id="save-attendance">Save Attendance</button>
+<div id="status"></div>
+
+<h1>Today's Absentees</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Student Name</th>
+    </tr>
+  </thead>
+  <tbody id="absentee-list">
+  </tbody>
+</table>
+
+<script>
+  // Sample list of students
+  const students = [
+    "Alice Johnson",
+    "Bob Smith",
+    "Charlie Brown",
+    "Diana Prince",
+    "Ethan Hunt"
+  ];
+
+  const attendanceTbody = document.getElementById('attendance-list');
+  const absenteeTbody = document.getElementById('absentee-list');
+  const saveBtn = document.getElementById('save-attendance');
+  const status = document.getElementById('status');
+
+  // Load attendance from localStorage and populate tables
+  function loadAttendance() {
+    attendanceTbody.innerHTML = '';
+    absenteeTbody.innerHTML = '';
+
+    const attendanceData = JSON.parse(localStorage.getItem('attendance')) || {};
+
+    students.forEach(student => {
+      // Create row for attendance table
+      const tr = document.createElement('tr');
+
+      const nameTd = document.createElement('td');
+      nameTd.textContent = student;
+      tr.appendChild(nameTd);
+
+      const presentTd = document.createElement('td');
+      const checkbox = document.createElement('input');
+      checkbox.type = "checkbox";
+      checkbox.checked = attendanceData[student] || false;
+      presentTd.appendChild(checkbox);
+      tr.appendChild(presentTd);
+
+      attendanceTbody.appendChild(tr);
+    });
+
+    // Display absentees based on attendanceData
+    students.forEach(student => {
+      if (!attendanceData[student]) {
+        const tr = document.createElement('tr');
+        const nameTd = document.createElement('td');
+        nameTd.textContent = student;
+        tr.appendChild(nameTd);
+        absenteeTbody.appendChild(tr);
+      }
+    });
+  }
+
+  // Save attendance to localStorage and update absentee list
+  function saveAttendance() {
+    const attendance = {};
+    attendanceTbody.querySelectorAll('tr').forEach(row => {
+      const studentName = row.cells[0].textContent;
+      const isPresent = row.cells[1].querySelector('input').checked;
+      attendance[studentName] = isPresent;
+    });
+    localStorage.setItem('attendance', JSON.stringify(attendance));
+    status.textContent = "Attendance saved successfully!";
+    loadAttendance(); // Refresh absentee list
+    setTimeout(() => {
+      status.textContent = "";
+    }, 3000);
+  }
+
+  saveBtn.addEventListener('click', saveAttendance);
+
+  loadAttendance();
+</script>
+
+</body>
+</html>
